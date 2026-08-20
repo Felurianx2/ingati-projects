@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
-import { supabase, type Profile, type Project } from '../lib/supabaseClient';
-import { TOTAL_CHECKLIST_ITEMS } from '../lib/checklistData';
+import { supabase, type Profile, type Project, type ProjectType } from '../lib/supabaseClient';
+import { seedChecklistFromTemplate } from '../lib/seedChecklist';
 import './Dashboard.css';
 
 interface EngineerDashboardProps {
@@ -12,12 +12,16 @@ interface EngineerDashboardProps {
 
 export function EngineerDashboard({ profile }: EngineerDashboardProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
   const [dibujantes, setDibujantes] = useState<Profile[]>([]);
-  const [progressByProject, setProgressByProject] = useState<Record<string, number>>({});
+  const [progressByProject, setProgressByProject] = useState<Record<string, { done: number; total: number }>>({});
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState('');
   const [client, setClient] = useState('');
+  const [projectType, setProjectType] = useState<ProjectType>('surveillance');
+  const [projectTypeOther, setProjectTypeOther] = useState('');
+  const [folderPath, setFolderPath] = useState('');
   const [assignedTo, setAssignedTo] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -27,19 +31,29 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
       .select('*')
       .eq('created_by', profile.id)
       .order('created_at', { ascending: false });
-    setProjects((data as Project[]) ?? []);
+    const list = (data as Project[]) ?? [];
+    setProjects(list);
 
-    const ids = (data ?? []).map((p) => p.id);
+    const ids = list.map((p) => p.id);
     if (ids.length) {
+      const { data: itemRows } = await supabase.from('project_checklist_items').select('id, project_id').in('project_id', ids);
       const { data: progressRows } = await supabase
-        .from('checklist_progress')
-        .select('project_id, checked')
+        .from('checklist_item_progress')
+        .select('project_checklist_item_id, checked, project_id')
         .in('project_id', ids);
-      const counts: Record<string, number> = {};
-      (progressRows ?? []).forEach((row) => {
-        if (row.checked) counts[row.project_id] = (counts[row.project_id] ?? 0) + 1;
+      const totals: Record<string, number> = {};
+      (itemRows ?? []).forEach((row: { project_id: string }) => {
+        totals[row.project_id] = (totals[row.project_id] ?? 0) + 1;
       });
-      setProgressByProject(counts);
+      const dones: Record<string, number> = {};
+      (progressRows ?? []).forEach((row: { project_id: string; checked: boolean }) => {
+        if (row.checked) dones[row.project_id] = (dones[row.project_id] ?? 0) + 1;
+      });
+      const merged: Record<string, { done: number; total: number }> = {};
+      ids.forEach((id) => {
+        merged[id] = { done: dones[id] ?? 0, total: totals[id] ?? 0 };
+      });
+      setProgressByProject(merged);
     }
   }
 
@@ -56,16 +70,33 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await supabase.from('projects').insert({
-      name,
-      client: client || null,
-      created_by: profile.id,
-      assigned_to: assignedTo || null,
-    });
+    const { data, error } = await supabase
+      .from('projects')
+      .insert({
+        name,
+        client: client || null,
+        created_by: profile.id,
+        assigned_to: assignedTo || null,
+        project_type: projectType,
+        project_type_other: projectType === 'other' ? projectTypeOther || null : null,
+        folder_path: folderPath || null,
+      })
+      .select('id')
+      .single();
+
+    if (!error && data) {
+      await seedChecklistFromTemplate(data.id, profile.id);
+      navigate(`/project/${data.id}`);
+      return;
+    }
+
     setSaving(false);
     setShowModal(false);
     setName('');
     setClient('');
+    setProjectType('surveillance');
+    setProjectTypeOther('');
+    setFolderPath('');
     setAssignedTo('');
     loadProjects();
   }
@@ -86,8 +117,8 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
       ) : (
         <div className="project-list">
           {projects.map((p) => {
-            const done = progressByProject[p.id] ?? 0;
-            const pct = Math.round((done / TOTAL_CHECKLIST_ITEMS) * 100);
+            const stats = progressByProject[p.id] ?? { done: 0, total: 0 };
+            const pct = stats.total === 0 ? 0 : Math.round((stats.done / stats.total) * 100);
             return (
               <Link to={`/project/${p.id}`} className="project-card" key={p.id}>
                 <div className="project-card__info">
@@ -95,8 +126,11 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
                   {p.client && <span className="project-card__client">{p.client}</span>}
                 </div>
                 <div className="project-card__progress">
+                  <span className={`project-status-pill project-status-pill--${p.status}`}>
+                    {t(`projectStatus.${p.status}`)}
+                  </span>
                   <span className="checklist-progress-summary__count">
-                    {done}/{TOTAL_CHECKLIST_ITEMS}
+                    {stats.done}/{stats.total}
                   </span>
                   <span>{pct}%</span>
                 </div>
@@ -119,6 +153,29 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
               <input id="pclient" value={client} onChange={(e) => setClient(e.target.value)} />
             </div>
             <div className="field">
+              <label htmlFor="ptype">{t('dashboard.modal.projectType')}</label>
+              <select id="ptype" value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)}>
+                <option value="surveillance">{t('projectType.surveillance')}</option>
+                <option value="conception">{t('projectType.conception')}</option>
+                <option value="other">{t('projectType.other')}</option>
+              </select>
+            </div>
+            {projectType === 'other' && (
+              <div className="field">
+                <label htmlFor="ptype-other">{t('dashboard.modal.projectTypeOther')}</label>
+                <input id="ptype-other" value={projectTypeOther} onChange={(e) => setProjectTypeOther(e.target.value)} />
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="pfolder">{t('dashboard.modal.folderPath')}</label>
+              <input
+                id="pfolder"
+                value={folderPath}
+                onChange={(e) => setFolderPath(e.target.value)}
+                placeholder={t('dashboard.modal.folderPathPlaceholder') ?? undefined}
+              />
+            </div>
+            <div className="field">
               <label htmlFor="passign">{t('dashboard.modal.assignTo')}</label>
               <select id="passign" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>
                 <option value="">{t('common.selectDibujantePlaceholder')}</option>
@@ -129,6 +186,7 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
                 ))}
               </select>
             </div>
+            <p className="modal__hint">{t('dashboard.modal.hint')}</p>
             <div className="modal__actions">
               <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>
                 {t('common.cancel')}

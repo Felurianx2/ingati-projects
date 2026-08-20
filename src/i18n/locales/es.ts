@@ -2,6 +2,9 @@
 export default {
   common: {
     cancel: 'Cancelar',
+    save: 'Guardar',
+    edit: 'Editar',
+    remove: 'Quitar',
     createProject: 'Crear proyecto',
     creating: 'Creando…',
     pleaseWait: 'Espere…',
@@ -44,11 +47,52 @@ export default {
       projectName: 'Nombre del proyecto',
       client: 'Cliente',
       assignTo: 'Asignar a',
+      projectType: 'Tipo de proyecto',
+      projectTypeOther: 'Especifique el tipo',
+      folderPath: 'Ruta de referencia',
+      folderPathPlaceholder: 'ej: Cliente - Proyecto\\XXXAAMMXX_...',
+      hint: 'Después de crearlo, podrás detallar las instrucciones, adjuntar archivos y ajustar el checklist antes de enviarlo al dibujante.',
+    },
+  },
+  projectType: {
+    surveillance: 'Surveillance',
+    conception: 'Diseño',
+    other: 'Otro',
+  },
+  projectStatus: {
+    draft: 'Borrador',
+    in_progress: 'En curso',
+    in_review: 'En revisión',
+    approved: 'Aprobado',
+  },
+  project: {
+    notReadyYet: 'El ingeniero todavía está preparando este proyecto.',
+    brief: {
+      title: 'Briefing',
+      description: 'Instrucciones para el dibujante',
+      descriptionPlaceholder: 'Describe lo que hay que hacer…',
+      noDescription: 'Aún no hay instrucciones.',
+      saving: 'Guardando…',
+    },
+    files: {
+      brief: 'Archivos del ingeniero',
+      deliverable: 'Entregas del dibujante',
+      empty: 'Aún no hay archivos.',
+      upload: '+ Subir',
+    },
+    actions: {
+      sendToDesigner: 'Enviar al dibujante',
+      approve: 'Aprobar',
+      returnForChanges: 'Devolver con correcciones',
+      reopen: 'Reabrir',
+      submitForReview: 'Enviar a revisión',
     },
   },
   checklist: {
     backLink: '← Volver a los proyectos',
     summary: '{{done}} / {{total}} ítems',
+    addItem: '+ Añadir ítem',
+    newItemPlaceholder: 'Describe el ítem…',
   },
   groupLabels: {
     plan: 'Planta',

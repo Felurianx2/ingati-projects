@@ -2,6 +2,9 @@
 export default {
   common: {
     cancel: 'Cancel',
+    save: 'Save',
+    edit: 'Edit',
+    remove: 'Remove',
     createProject: 'Create project',
     creating: 'Creating…',
     pleaseWait: 'Please wait…',
@@ -44,11 +47,52 @@ export default {
       projectName: 'Project name',
       client: 'Client',
       assignTo: 'Assign to',
+      projectType: 'Project type',
+      projectTypeOther: 'Specify the type',
+      folderPath: 'Reference path',
+      folderPathPlaceholder: 'e.g. Client - Project\\XXXAAMMXX_...',
+      hint: 'After creating it, you can detail the instructions, attach files and adjust the checklist before sending it to the drafter.',
+    },
+  },
+  projectType: {
+    surveillance: 'Surveillance',
+    conception: 'Design',
+    other: 'Other',
+  },
+  projectStatus: {
+    draft: 'Draft',
+    in_progress: 'In progress',
+    in_review: 'In review',
+    approved: 'Approved',
+  },
+  project: {
+    notReadyYet: 'The engineer is still preparing this project.',
+    brief: {
+      title: 'Brief',
+      description: 'Instructions for the drafter',
+      descriptionPlaceholder: 'Describe what needs to be done…',
+      noDescription: 'No instructions yet.',
+      saving: 'Saving…',
+    },
+    files: {
+      brief: "Engineer's files",
+      deliverable: "Drafter's deliverables",
+      empty: 'No files yet.',
+      upload: '+ Upload',
+    },
+    actions: {
+      sendToDesigner: 'Send to drafter',
+      approve: 'Approve',
+      returnForChanges: 'Return with corrections',
+      reopen: 'Reopen',
+      submitForReview: 'Submit for review',
     },
   },
   checklist: {
     backLink: '← Back to projects',
     summary: '{{done}} / {{total}} items',
+    addItem: '+ Add item',
+    newItemPlaceholder: 'Describe the item…',
   },
   groupLabels: {
     plan: 'Plan',

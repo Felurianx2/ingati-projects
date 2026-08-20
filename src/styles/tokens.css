@@ -83,6 +83,104 @@ a {
   border-radius: var(--radius-sm);
 }
 
+/* Form field — global porque é usado em várias páginas (login, criação de
+   projeto, briefing do projeto) que nem sempre carregam na mesma ordem;
+   ficar num CSS de página específica faz com que o estilo dependa
+   acidentalmente de qual página o usuário visitou primeiro na sessão. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Resumo de progresso — usado tanto no card de projeto (dashboards) quanto
+   no topo da página do projeto; global pelo mesmo motivo do .field. */
+.checklist-progress-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.checklist-progress-summary__count {
+  font-size: 13px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.checklist-progress-summary__bar {
+  flex: 1;
+}
+
+/* Status do projeto (draft/in_progress/in_review/approved) — global pelo
+   mesmo motivo do .field acima: aparece tanto nos dashboards (lista de
+   projetos) quanto na página do projeto, carregadas independentemente. */
+.project-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+.project-status-pill--draft {
+  color: var(--ink-muted);
+}
+
+.project-status-pill--in_progress {
+  color: var(--warning);
+  border-color: color-mix(in oklch, var(--warning) 50%, var(--border));
+}
+
+.project-status-pill--in_review {
+  color: var(--ink);
+  border-color: var(--ink-muted);
+  background: var(--surface-raised);
+}
+
+.project-status-pill--approved {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
