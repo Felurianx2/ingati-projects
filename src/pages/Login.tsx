@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { supabase, type Role } from '../lib/supabaseClient';
 import { IngatiMark } from '../components/IngatiMark';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import './Login.css';
 
 export function Login() {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +34,7 @@ export function Login() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Algo deu errado. Tente novamente.');
+      setError(err instanceof Error ? err.message : t('login.errors.generic'));
     } finally {
       setLoading(false);
     }
@@ -40,16 +43,17 @@ export function Login() {
   return (
     <div className="auth-screen">
       <div className="auth-card">
-        <div className="auth-card__brand">
-          <IngatiMark size={28} />
-          <span className="auth-card__brand-name">
-            <span className="auth-card__brand-name-thin">Checklist</span> · Croquis et Plans
-          </span>
+        <div className="auth-card__top">
+          <div className="auth-card__brand">
+            <IngatiMark size={28} />
+            <span className="auth-card__brand-name">
+              <span className="auth-card__brand-name-thin">Checklist</span> · Croquis et Plans
+            </span>
+          </div>
+          <LanguageSwitcher />
         </div>
-        <h1>{mode === 'signin' ? 'Entrar' : 'Criar conta'}</h1>
-        <p className="auth-card__subtitle">
-          Guia de mise en plan AutoCAD — acompanhamento de checklist por projeto.
-        </p>
+        <h1>{mode === 'signin' ? t('login.heading.signIn') : t('login.heading.signUp')}</h1>
+        <p className="auth-card__subtitle">{t('login.subtitle')}</p>
 
         <div className="auth-tabs" role="tablist" aria-label="Escolher entre entrar ou criar conta">
           <button
@@ -59,7 +63,7 @@ export function Login() {
             className={mode === 'signin' ? 'active' : ''}
             onClick={() => setMode('signin')}
           >
-            Já tenho conta
+            {t('login.tabs.signIn')}
           </button>
           <button
             type="button"
@@ -68,7 +72,7 @@ export function Login() {
             className={mode === 'signup' ? 'active' : ''}
             onClick={() => setMode('signup')}
           >
-            Quero me cadastrar
+            {t('login.tabs.signUp')}
           </button>
         </div>
 
@@ -77,7 +81,7 @@ export function Login() {
         <form onSubmit={handleSubmit}>
           {mode === 'signup' && (
             <div className="field">
-              <label htmlFor="fullName">Nome completo</label>
+              <label htmlFor="fullName">{t('login.fields.fullName')}</label>
               <input
                 id="fullName"
                 value={fullName}
@@ -88,7 +92,7 @@ export function Login() {
           )}
 
           <div className="field">
-            <label htmlFor="email">E-mail</label>
+            <label htmlFor="email">{t('login.fields.email')}</label>
             <input
               id="email"
               type="email"
@@ -99,7 +103,7 @@ export function Login() {
           </div>
 
           <div className="field">
-            <label htmlFor="password">Senha</label>
+            <label htmlFor="password">{t('login.fields.password')}</label>
             <input
               id="password"
               type="password"
@@ -112,16 +116,20 @@ export function Login() {
 
           {mode === 'signup' && (
             <div className="field">
-              <label htmlFor="role">Perfil</label>
+              <label htmlFor="role">{t('login.fields.role')}</label>
               <select id="role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                <option value="dibujante">Dibujante</option>
-                <option value="engineer">Engenheiro</option>
+                <option value="dibujante">{t('roles.dibujante')}</option>
+                <option value="engineer">{t('roles.engineer')}</option>
               </select>
             </div>
           )}
 
           <button className="btn-primary" type="submit" disabled={loading}>
-            {loading ? 'Aguarde…' : mode === 'signin' ? 'Entrar' : 'Criar conta'}
+            {loading
+              ? t('common.pleaseWait')
+              : mode === 'signin'
+                ? t('login.submit.signIn')
+                : t('login.submit.signUp')}
           </button>
         </form>
       </div>

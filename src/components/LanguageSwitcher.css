@@ -1,0 +1,29 @@
+.lang-switcher {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  width: fit-content;
+}
+
+.lang-switcher button {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.lang-switcher button.active {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.lang-switcher button:hover:not(.active) {
+  color: var(--ink);
+}

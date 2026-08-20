@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { supabase, type Profile } from '../lib/supabaseClient';
 import { IngatiMark } from './IngatiMark';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import './AppShell.css';
 
 interface AppShellProps {
@@ -13,6 +15,8 @@ interface AppShellProps {
 }
 
 export function AppShell({ profile, sidebarContent, title, subtitle, headerActions, children }: AppShellProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -31,11 +35,12 @@ export function AppShell({ profile, sidebarContent, title, subtitle, headerActio
           <div className="sidebar__user">
             <span className="sidebar__user-name">{profile.full_name}</span>
             <span className="sidebar__user-role">
-              {profile.role === 'engineer' ? 'Engenheiro' : 'Dibujante'}
+              {profile.role === 'engineer' ? t('roles.engineer') : t('roles.dibujante')}
             </span>
           </div>
+          <LanguageSwitcher className="sidebar__lang" />
           <button className="sidebar__signout" onClick={() => supabase.auth.signOut()}>
-            Sair
+            {t('nav.signOut')}
           </button>
         </div>
       </aside>

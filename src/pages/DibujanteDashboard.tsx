@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import { supabase, type Profile, type Project } from '../lib/supabaseClient';
 import { TOTAL_CHECKLIST_ITEMS } from '../lib/checklistData';
@@ -10,6 +11,7 @@ interface DibujanteDashboardProps {
 }
 
 export function DibujanteDashboard({ profile }: DibujanteDashboardProps) {
+  const { t } = useTranslation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [progressByProject, setProgressByProject] = useState<Record<string, number>>({});
 
@@ -40,11 +42,11 @@ export function DibujanteDashboard({ profile }: DibujanteDashboardProps) {
   return (
     <AppShell
       profile={profile}
-      title="Meus projetos"
-      subtitle="Projetos atribuídos a você. Abra um projeto para preencher o checklist de croquis et plans."
+      title={t('dashboard.dibujante.title')}
+      subtitle={t('dashboard.dibujante.subtitle')}
     >
       {projects.length === 0 ? (
-        <div className="empty-state">Nenhum projeto atribuído a você ainda.</div>
+        <div className="empty-state">{t('dashboard.dibujante.empty')}</div>
       ) : (
         <div className="project-list">
           {projects.map((p) => {

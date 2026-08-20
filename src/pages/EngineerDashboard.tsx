@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/AppShell';
 import { supabase, type Profile, type Project } from '../lib/supabaseClient';
 import { TOTAL_CHECKLIST_ITEMS } from '../lib/checklistData';
@@ -10,6 +11,7 @@ interface EngineerDashboardProps {
 }
 
 export function EngineerDashboard({ profile }: EngineerDashboardProps) {
+  const { t } = useTranslation();
   const [projects, setProjects] = useState<Project[]>([]);
   const [dibujantes, setDibujantes] = useState<Profile[]>([]);
   const [progressByProject, setProgressByProject] = useState<Record<string, number>>({});
@@ -71,16 +73,16 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
   return (
     <AppShell
       profile={profile}
-      title="Projetos"
-      subtitle="Crie um projeto e atribua a um dibujante para acompanhar o checklist."
+      title={t('dashboard.engineer.title')}
+      subtitle={t('dashboard.engineer.subtitle')}
       headerActions={
         <button className="btn-primary btn-primary--small" onClick={() => setShowModal(true)}>
-          + Novo projeto
+          {t('dashboard.engineer.newProject')}
         </button>
       }
     >
       {projects.length === 0 ? (
-        <div className="empty-state">Nenhum projeto criado ainda.</div>
+        <div className="empty-state">{t('dashboard.engineer.empty')}</div>
       ) : (
         <div className="project-list">
           {projects.map((p) => {
@@ -107,19 +109,19 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
       {showModal && (
         <div className="modal-backdrop" onClick={() => setShowModal(false)}>
           <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={handleCreate}>
-            <h2>Novo projeto</h2>
+            <h2>{t('dashboard.modal.title')}</h2>
             <div className="field">
-              <label htmlFor="pname">Nome do projeto</label>
+              <label htmlFor="pname">{t('dashboard.modal.projectName')}</label>
               <input id="pname" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="field">
-              <label htmlFor="pclient">Cliente</label>
+              <label htmlFor="pclient">{t('dashboard.modal.client')}</label>
               <input id="pclient" value={client} onChange={(e) => setClient(e.target.value)} />
             </div>
             <div className="field">
-              <label htmlFor="passign">Atribuir a</label>
+              <label htmlFor="passign">{t('dashboard.modal.assignTo')}</label>
               <select id="passign" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>
-                <option value="">Selecionar dibujante…</option>
+                <option value="">{t('common.selectDibujantePlaceholder')}</option>
                 {dibujantes.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.full_name}
@@ -129,10 +131,10 @@ export function EngineerDashboard({ profile }: EngineerDashboardProps) {
             </div>
             <div className="modal__actions">
               <button type="button" className="btn-secondary" onClick={() => setShowModal(false)}>
-                Cancelar
+                {t('common.cancel')}
               </button>
               <button type="submit" className="btn-primary" disabled={saving}>
-                {saving ? 'Criando…' : 'Criar projeto'}
+                {saving ? t('common.creating') : t('common.createProject')}
               </button>
             </div>
           </form>

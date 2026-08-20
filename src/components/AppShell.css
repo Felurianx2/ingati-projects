@@ -73,6 +73,10 @@
   text-transform: capitalize;
 }
 
+.sidebar__lang {
+  margin-bottom: var(--space-2);
+}
+
 .sidebar__signout {
   width: 100%;
   background: transparent;
