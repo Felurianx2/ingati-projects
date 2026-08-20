@@ -69,6 +69,7 @@ export default {
     notReadyYet: 'O engenheiro ainda está preparando este projeto.',
     brief: {
       title: 'Briefing',
+      assignedTo: 'Designer atribuído',
       description: 'Instruções para o designer',
       descriptionPlaceholder: 'Detalhe o que precisa ser feito…',
       noDescription: 'Nenhuma instrução ainda.',

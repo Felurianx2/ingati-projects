@@ -69,6 +69,7 @@ export default {
     notReadyYet: 'The engineer is still preparing this project.',
     brief: {
       title: 'Brief',
+      assignedTo: 'Assigned drafter',
       description: 'Instructions for the drafter',
       descriptionPlaceholder: 'Describe what needs to be done…',
       noDescription: 'No instructions yet.',

@@ -25,6 +25,7 @@ interface BriefForm {
   project_type: ProjectType;
   project_type_other: string;
   description: string;
+  assigned_to: string;
 }
 
 function toForm(project: Project): BriefForm {
@@ -35,6 +36,7 @@ function toForm(project: Project): BriefForm {
     project_type: project.project_type,
     project_type_other: project.project_type_other ?? '',
     description: project.description ?? '',
+    assigned_to: project.assigned_to ?? '',
   };
 }
 
@@ -51,10 +53,21 @@ export function ProjectView({ profile, project, userId, backTo }: ProjectViewPro
   const [statusBusy, setStatusBusy] = useState(false);
   const [addingTo, setAddingTo] = useState<string | null>(null); // `${sectionId}:${groupKey}`
   const [newItemLabel, setNewItemLabel] = useState('');
+  const [dibujantes, setDibujantes] = useState<Profile[]>([]);
 
   useEffect(() => {
     if (!editingBrief) setForm(toForm(project));
   }, [project, editingBrief]);
+
+  useEffect(() => {
+    if (!canEditBrief) return;
+    supabase
+      .from('profiles')
+      .select('*')
+      .eq('role', 'dibujante')
+      .then(({ data }) => setDibujantes((data as Profile[]) ?? []));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canEditBrief]);
 
   const checklist = useProjectChecklist(project.id, userId);
 
@@ -70,6 +83,7 @@ export function ProjectView({ profile, project, userId, backTo }: ProjectViewPro
         project_type: form.project_type,
         project_type_other: form.project_type === 'other' ? form.project_type_other || null : null,
         description: form.description || null,
+        assigned_to: form.assigned_to || null,
       })
       .eq('id', project.id);
     setSavingBrief(false);
@@ -90,7 +104,7 @@ export function ProjectView({ profile, project, userId, backTo }: ProjectViewPro
 
   const actions: StatusAction[] = [];
   if (canEditBrief) {
-    if (project.status === 'draft') {
+    if (project.status === 'draft' && project.assigned_to) {
       actions.push({ label: t('project.actions.sendToDesigner'), onClick: () => setStatus('in_progress'), variant: 'primary' });
     }
     if (project.status === 'in_review') {
@@ -199,6 +213,21 @@ export function ProjectView({ profile, project, userId, backTo }: ProjectViewPro
               />
             </div>
             <div className="field">
+              <label htmlFor="brief-assign">{t('dashboard.modal.assignTo')}</label>
+              <select
+                id="brief-assign"
+                value={form.assigned_to}
+                onChange={(e) => setForm((f) => ({ ...f, assigned_to: e.target.value }))}
+              >
+                <option value="">{t('common.selectDibujantePlaceholder')}</option>
+                {dibujantes.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.full_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
               <label htmlFor="brief-description">{t('project.brief.description')}</label>
               <textarea
                 id="brief-description"
@@ -228,6 +257,16 @@ export function ProjectView({ profile, project, userId, backTo }: ProjectViewPro
                 <div>
                   <dt>{t('dashboard.modal.folderPath')}</dt>
                   <dd className="project-brief__folder-path">{project.folder_path}</dd>
+                </div>
+              )}
+              {canEditBrief && (
+                <div>
+                  <dt>{t('project.brief.assignedTo')}</dt>
+                  <dd>
+                    {dibujantes.find((d) => d.id === project.assigned_to)?.full_name ?? (
+                      <span className="project-brief__empty">{t('common.selectDibujantePlaceholder')}</span>
+                    )}
+                  </dd>
                 </div>
               )}
             </dl>
